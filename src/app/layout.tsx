@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { Fraunces, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { AnimeBackdrop } from "@/components/AnimeBackdrop";
 import { AuthProvider } from "@/components/AuthContext";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
+import { ThemeProvider } from "@/components/ThemeContext";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -37,14 +39,22 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-theme="warm-paper"
+      data-anime="sakura"
       className={`${fraunces.variable} ${jakarta.variable} ${jetbrainsMono.variable}`}
     >
+      <head>
+        <meta name="color-scheme" content="light dark" />
+      </head>
       <body>
-        <AuthProvider>
-          <Navbar />
-          <main>{children}</main>
-          <Footer />
-        </AuthProvider>
+        <ThemeProvider>
+          <AuthProvider>
+            <AnimeBackdrop />
+            <Navbar />
+            <main>{children}</main>
+            <Footer />
+          </AuthProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

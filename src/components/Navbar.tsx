@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { useAuth } from "./AuthContext";
+import { ThemeModalButton } from "./ThemeModalButton";
 
 export function Navbar() {
   const pathname = usePathname();
@@ -61,6 +62,7 @@ export function Navbar() {
             <PlusCircle size={17} aria-hidden="true" />
             Post Item
           </Link>
+          <ThemeModalButton />
           {user ? (
             <>
               <Link
@@ -160,6 +162,7 @@ export function Navbar() {
             <PlusCircle size={18} aria-hidden="true" />
             Post an Item
           </Link>
+          <ThemeModalButton compact />
           {user ? (
             <>
               <Link

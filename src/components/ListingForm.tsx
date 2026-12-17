@@ -302,7 +302,7 @@ export function ListingForm({ mode, initialListing }: ListingFormProps) {
       <section
         className="panel"
         aria-labelledby="ai-assistant-heading"
-        style={{ marginBlockEnd: "1.5rem", background: "#fcfaff", borderColor: "#d9ccf7" }}
+        style={{ marginBlockEnd: "1.5rem", background: "var(--ai-bg)", borderColor: "var(--ai-border)" }}
       >
         <div
           style={{
