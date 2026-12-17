@@ -20,6 +20,7 @@ import { POST as aiDraftRoute } from "@/app/api/ai/draft-listing/route";
 import { POST as aiSearchRoute } from "@/app/api/ai/search/route";
 import { GET as adminOverviewRoute } from "@/app/api/admin/overview/route";
 import { DELETE as adminDeleteListingRoute } from "@/app/api/admin/listings/[id]/route";
+import { POST as adminSeedRoute } from "@/app/api/admin/seed/route";
 import { SESSION_COOKIE_NAME } from "@/lib/constants";
 
 function makeJsonRequest(
@@ -403,6 +404,20 @@ describe("HostelMarket API integration", () => {
       { params: Promise.resolve({ id: listingId }) }
     );
     expect(adminDelRes.status).toBe(200);
+
+    // 14. Admin sample catalog seeding (403 for student, 200 for admin, idempotent)
+    const studentSeedRes = await adminSeedRoute(
+      makeJsonRequest("http://localhost:3000/api/admin/seed", "POST", undefined, buyerCookie)
+    );
+    expect(studentSeedRes.status).toBe(403);
+
+    const adminSeedRes = await adminSeedRoute(
+      makeJsonRequest("http://localhost:3000/api/admin/seed", "POST", undefined, adminCookie)
+    );
+    expect(adminSeedRes.status).toBe(200);
+    const seedData = (await adminSeedRes.json()) as { listingsCreated: number };
+    expect(seedData.listingsCreated).toBe(16);
+
     delete process.env.ADMIN_EMAILS;
   });
 });

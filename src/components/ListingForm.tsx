@@ -24,14 +24,22 @@ import type { ListingDTO } from "@/lib/marketplace";
 import { useAuth } from "./AuthContext";
 
 const SAMPLE_PRESETS = [
-  { label: "Desk Lamp", url: "/images/samples/desk-lamp.svg" },
-  { label: "Kettle", url: "/images/samples/electric-kettle.svg" },
-  { label: "Calculator", url: "/images/samples/calculator.svg" },
-  { label: "Bicycle", url: "/images/samples/bicycle.svg" },
-  { label: "Textbooks", url: "/images/samples/textbooks.svg" },
-  { label: "Study Chair", url: "/images/samples/study-chair.svg" },
-  { label: "Mini Fridge", url: "/images/samples/mini-fridge.svg" },
-  { label: "Guitar", url: "/images/samples/guitar.svg" },
+  { label: "Desk Lamp", url: "/images/items/desk-lamp.jpg" },
+  { label: "Kettle", url: "/images/items/electric-kettle.jpg" },
+  { label: "Calculator", url: "/images/items/calculator.jpg" },
+  { label: "Bicycle", url: "/images/items/bicycle.jpg" },
+  { label: "Textbooks", url: "/images/items/textbooks.jpg" },
+  { label: "Study Chair", url: "/images/items/study-chair.jpg" },
+  { label: "Mini Fridge", url: "/images/items/mini-fridge.jpg" },
+  { label: "Guitar", url: "/images/items/guitar.jpg" },
+  { label: "Laptop", url: "/images/items/student-laptop.jpg" },
+  { label: "Laundry Basket", url: "/images/items/laundry-basket.jpg" },
+  { label: "Table Fan", url: "/images/items/table-fan.jpg" },
+  { label: "Badminton", url: "/images/items/badminton.jpg" },
+  { label: "Steam Iron", url: "/images/items/steam-iron.jpg" },
+  { label: "Headphones", url: "/images/items/headphones.jpg" },
+  { label: "Water Bottle", url: "/images/items/water-bottle.jpg" },
+  { label: "Study Kit", url: "/images/items/coding-books-kit.jpg" },
 ];
 
 interface AiDraftPreview {
@@ -667,7 +675,7 @@ export function ListingForm({ mode, initialListing }: ListingFormProps) {
                 }}
               >
                 <span style={{ fontSize: "0.78rem", color: "var(--ink-muted)", alignSelf: "center" }}>
-                  Or choose illustration:
+                  Or choose a sample photo:
                 </span>
                 {SAMPLE_PRESETS.map((preset) => (
                   <button

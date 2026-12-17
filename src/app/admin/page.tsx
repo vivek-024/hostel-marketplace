@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import React, { useCallback, useEffect, useState } from "react";
-import { Shield, Trash2, Users } from "lucide-react";
+import { PackagePlus, Shield, Trash2, Users } from "lucide-react";
 import { LISTING_STATUSES, STATUS_LABELS, type ListingStatus } from "@/lib/constants";
 import type { ListingDTO } from "@/lib/marketplace";
 import { useAuth } from "@/components/AuthContext";
@@ -189,18 +189,60 @@ export default function AdminPage() {
     }
   }
 
+  async function handleSeedCatalog() {
+    setBusyId("seed-catalog");
+    setNotice(null);
+    setError(null);
+    try {
+      const res = await fetch("/api/admin/seed", { method: "POST" });
+      const data = (await res.json()) as { message?: string; error?: string };
+      if (!res.ok) throw new Error(data.error || "Failed to load sample catalog.");
+      await fetchOverview();
+      setNotice(data.message || "Sample hostel catalog loaded.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load sample catalog.");
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   return (
     <div className="container" style={{ paddingBlock: "2rem 3rem" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", marginBlockEnd: "0.35rem" }}>
-        <Shield size={24} color="var(--accent)" aria-hidden="true" />
-        <h1 style={{ margin: 0, fontSize: "clamp(1.6rem, 3vw, 2.2rem)" }}>
-          Admin Moderation Console
-        </h1>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "flex-start",
+          flexWrap: "wrap",
+          gap: "1rem",
+          marginBlockEnd: "1.5rem",
+        }}
+      >
+        <div>
+          <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", marginBlockEnd: "0.35rem" }}>
+            <Shield size={24} color="var(--accent)" aria-hidden="true" />
+            <h1 style={{ margin: 0, fontSize: "clamp(1.6rem, 3vw, 2.2rem)" }}>
+              Admin Moderation Console
+            </h1>
+          </div>
+          <p style={{ color: "var(--ink-muted)", margin: 0 }}>
+            Signed in as admin <strong>{user.email}</strong>. Manage marketplace
+            listings and student/admin roles.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          className="btn btn-teal btn-sm"
+          disabled={busyId === "seed-catalog"}
+          onClick={() => void handleSeedCatalog()}
+        >
+          <PackagePlus size={16} aria-hidden="true" />
+          {busyId === "seed-catalog"
+            ? "Loading catalog..."
+            : "Load 16 Hostel Sample Items"}
+        </button>
       </div>
-      <p style={{ color: "var(--ink-muted)", marginBlockEnd: "1.5rem" }}>
-        Signed in as admin <strong>{user.email}</strong>. Manage marketplace
-        listings and student/admin roles.
-      </p>
 
       {notice ? (
         <div className="alert alert-info" role="status">
