@@ -31,9 +31,19 @@ function isProductionRuntime(): boolean {
   return process.env.VERCEL === "1" || process.env.NODE_ENV === "production";
 }
 
+export function getDatabaseUrl(): string | undefined {
+  return (
+    process.env.DATABASE_URL?.trim() ||
+    process.env.DATABASE_URL_POOLED?.trim() ||
+    process.env.POSTGRES_URL?.trim() ||
+    process.env.POSTGRES_PRISMA_URL?.trim() ||
+    undefined
+  );
+}
+
 function getPool(): Pool {
   if (globalForDb.__hmPgPool) return globalForDb.__hmPgPool;
-  const connectionString = process.env.DATABASE_URL?.trim();
+  const connectionString = getDatabaseUrl();
   if (!connectionString) {
     throw new DatabaseConfigError(
       "DATABASE_URL is not configured. Configure a hosted PostgreSQL database (Neon, Supabase, or Vercel Postgres)."
@@ -79,7 +89,7 @@ async function getPgliteClient(): Promise<DbClient> {
 }
 
 export async function getRawDb(): Promise<DbClient> {
-  const hasDatabaseUrl = Boolean(process.env.DATABASE_URL?.trim());
+  const hasDatabaseUrl = Boolean(getDatabaseUrl());
   if (isProductionRuntime()) {
     if (!hasDatabaseUrl) {
       throw new DatabaseConfigError(
