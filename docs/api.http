@@ -1,0 +1,66 @@
+@baseUrl = http://localhost:3000
+
+### Health Check
+GET {{baseUrl}}/api/health
+
+### Register Student Account
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "Vivek Student",
+  "email": "vivek@campus.example.edu",
+  "password": "CampusPassword123",
+  "campus": "Engineering Quad",
+  "hostelBlock": "Hostel B (Banyan)",
+  "roomLabel": "B-204",
+  "contactHandle": "@vivek_b204"
+}
+
+### Login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "vivek@campus.example.edu",
+  "password": "CampusPassword123"
+}
+
+### Browse Public Listings
+GET {{baseUrl}}/api/listings?type=all&status=available
+
+### AI Natural-Language Search
+POST {{baseUrl}}/api/ai/search
+Content-Type: application/json
+
+{
+  "query": "desk lamp or kettle under 600"
+}
+
+### AI Draft Suggestion (Requires session cookie)
+POST {{baseUrl}}/api/ai/draft-listing
+Content-Type: application/json
+
+{
+  "notes": "Casio fx-991ex scientific calculator used 2 semesters, clean condition, selling 600"
+}
+
+### Create Listing (Requires session cookie)
+POST {{baseUrl}}/api/listings
+Content-Type: application/json
+
+{
+  "title": "Casio fx-991EX Scientific Calculator",
+  "description": "Used for two semesters of engineering math. Works perfectly with cover.",
+  "listingType": "sell",
+  "category": "electronics",
+  "condition": "like_new",
+  "priceInr": 600,
+  "depositInr": 0,
+  "rentalPeriod": null,
+  "campus": "Engineering Quad",
+  "hostelBlock": "Hostel B (Banyan)",
+  "pickupSpot": "Hostel B Mess Porch",
+  "imageUrl": "/images/samples/calculator.svg",
+  "tags": ["calculator", "casio", "exam"]
+}

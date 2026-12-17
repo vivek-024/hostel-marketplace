@@ -1,7 +1,35 @@
-venv/
-.venv/
-backend/venv/
-__pycache__/
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Next.js / Vercel
+.next/
+out/
+.vercel/
+build/
+coverage/
+next-env.d.ts
+*.tsbuildinfo
+
+# Environment & Secrets (never commit real secrets)
+.env
+.env*.local
+!.env.example
+
+# Local development data (never used in production)
+.local-db/
+.local-uploads/
 uploads/
 backend/uploads/
-config.py
+
+# Legacy Python ignores
+venv/
+.venv/
+__pycache__/
+*.db
+
+# OS & Logs
+.DS_Store
+*.log
+npm-debug.log*
