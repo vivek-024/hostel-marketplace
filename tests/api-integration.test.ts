@@ -18,6 +18,8 @@ import { GET as listRequestsRoute, POST as createRequestRoute } from "@/app/api/
 import { PATCH as updateRequestRoute } from "@/app/api/requests/[id]/route";
 import { POST as aiDraftRoute } from "@/app/api/ai/draft-listing/route";
 import { POST as aiSearchRoute } from "@/app/api/ai/search/route";
+import { GET as adminOverviewRoute } from "@/app/api/admin/overview/route";
+import { DELETE as adminDeleteListingRoute } from "@/app/api/admin/listings/[id]/route";
 import { SESSION_COOKIE_NAME } from "@/lib/constants";
 
 function makeJsonRequest(
@@ -359,5 +361,48 @@ describe("HostelMarket API integration", () => {
     };
     expect(aiSearchData.aiUsed).toBe(false);
     expect(aiSearchData.aiStatus).toBe("missing_key");
+
+    // 13. Admin authorization & moderation via ADMIN_EMAILS
+    process.env.ADMIN_EMAILS = "admin.test@campus.edu";
+    const nonAdminOverview = await adminOverviewRoute(
+      makeJsonRequest("http://localhost:3000/api/admin/overview", "GET", undefined, buyerCookie)
+    );
+    expect(nonAdminOverview.status).toBe(403);
+
+    const regAdminRes = await registerRoute(
+      makeJsonRequest("http://localhost:3000/api/auth/register", "POST", {
+        name: "Campus Admin",
+        email: "admin.test@campus.edu",
+        password: "Password123!",
+        campus: "North Campus",
+        hostelBlock: "Hostel A (Cedar)",
+      })
+    );
+    expect(regAdminRes.status).toBe(201);
+    const adminCookie = extractSessionCookie(regAdminRes);
+    const adminPayload = (await regAdminRes.json()) as { user: { role: string } };
+    expect(adminPayload.user.role).toBe("admin");
+
+    const adminOverviewRes = await adminOverviewRoute(
+      makeJsonRequest("http://localhost:3000/api/admin/overview", "GET", undefined, adminCookie)
+    );
+    expect(adminOverviewRes.status).toBe(200);
+    const overviewData = (await adminOverviewRes.json()) as {
+      stats: { usersCount: number; listingsCount: number };
+    };
+    expect(overviewData.stats.usersCount).toBe(3);
+    expect(overviewData.stats.listingsCount).toBe(1);
+
+    const adminDelRes = await adminDeleteListingRoute(
+      makeJsonRequest(
+        `http://localhost:3000/api/admin/listings/${listingId}`,
+        "DELETE",
+        undefined,
+        adminCookie
+      ),
+      { params: Promise.resolve({ id: listingId }) }
+    );
+    expect(adminDelRes.status).toBe(200);
+    delete process.env.ADMIN_EMAILS;
   });
 });

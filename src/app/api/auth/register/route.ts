@@ -6,6 +6,7 @@ import {
   createSession,
   hashPassword,
   isSameOriginRequest,
+  resolveUserRole,
 } from "@/lib/auth";
 import { handleApiError, jsonError } from "@/lib/http";
 import { formatZodError, registerSchema } from "@/lib/validation";
@@ -33,15 +34,17 @@ export async function POST(req: NextRequest) {
 
     const userId = crypto.randomUUID();
     const passwordHash = hashPassword(parsed.data.password);
+    const role = resolveUserRole(parsed.data.email, "student");
 
     await db.query(
-      `INSERT INTO users (id, name, email, password_hash, campus, hostel_block, room_label, contact_handle)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+      `INSERT INTO users (id, name, email, password_hash, role, campus, hostel_block, room_label, contact_handle)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
       [
         userId,
         parsed.data.name,
         parsed.data.email,
         passwordHash,
+        role,
         parsed.data.campus,
         parsed.data.hostelBlock,
         parsed.data.roomLabel,
@@ -57,6 +60,7 @@ export async function POST(req: NextRequest) {
           id: userId,
           name: parsed.data.name,
           email: parsed.data.email,
+          role,
           campus: parsed.data.campus,
           hostelBlock: parsed.data.hostelBlock,
           roomLabel: parsed.data.roomLabel,

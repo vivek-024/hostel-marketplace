@@ -10,6 +10,7 @@ import {
   LogOut,
   Menu,
   PlusCircle,
+  Shield,
   Store,
   UserPlus,
   X,
@@ -70,6 +71,16 @@ export function Navbar() {
                 <Heart size={17} aria-hidden="true" />
                 Saved
               </Link>
+              {user.role === "admin" ? (
+                <Link
+                  href="/admin"
+                  className="nav-link"
+                  aria-current={pathname === "/admin" ? "page" : undefined}
+                >
+                  <Shield size={17} aria-hidden="true" />
+                  Admin
+                </Link>
+              ) : null}
               <Link
                 href="/dashboard"
                 className="btn btn-secondary btn-sm"
@@ -167,6 +178,16 @@ export function Navbar() {
                 <Heart size={18} aria-hidden="true" />
                 Saved Favorites
               </Link>
+              {user.role === "admin" ? (
+                <Link
+                  href="/admin"
+                  className="btn btn-teal"
+                  onClick={closeMobileMenu}
+                >
+                  <Shield size={18} aria-hidden="true" />
+                  Admin Console
+                </Link>
+              ) : null}
               <button
                 type="button"
                 className="btn btn-ghost"

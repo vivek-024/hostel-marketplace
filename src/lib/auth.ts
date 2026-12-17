@@ -4,14 +4,34 @@ import type { NextRequest, NextResponse } from "next/server";
 import { getDb, type DbClient } from "@/db/client";
 import { SESSION_COOKIE_NAME, SESSION_TTL_DAYS } from "./constants";
 
+export type UserRole = "student" | "admin";
+
 export interface AuthUser {
   id: string;
   name: string;
   email: string;
+  role: UserRole;
   campus: string;
   hostelBlock: string;
   roomLabel: string;
   contactHandle: string;
+}
+
+export function getAdminEmails(): Set<string> {
+  const raw = process.env.ADMIN_EMAILS ?? "";
+  return new Set(
+    raw
+      .split(",")
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean)
+  );
+}
+
+export function resolveUserRole(email: string, dbRole?: string | null): UserRole {
+  if (dbRole === "admin" || getAdminEmails().has(email.trim().toLowerCase())) {
+    return "admin";
+  }
+  return "student";
 }
 
 export function hashPassword(password: string): string {
@@ -109,12 +129,13 @@ export async function getSessionUser(
     id: string;
     name: string;
     email: string;
+    role: string;
     campus: string;
     hostel_block: string;
     room_label: string;
     contact_handle: string;
   }>(
-    `SELECT u.id, u.name, u.email, u.campus, u.hostel_block, u.room_label, u.contact_handle
+    `SELECT u.id, u.name, u.email, u.role, u.campus, u.hostel_block, u.room_label, u.contact_handle
      FROM sessions s
      JOIN users u ON u.id = s.user_id
      WHERE s.token_hash = $1 AND s.expires_at > NOW()
@@ -129,6 +150,7 @@ export async function getSessionUser(
     id: row.id,
     name: row.name,
     email: row.email,
+    role: resolveUserRole(row.email, row.role),
     campus: row.campus,
     hostelBlock: row.hostel_block,
     roomLabel: row.room_label,

@@ -145,3 +145,18 @@ Generates a structured listing draft suggestion (`title`, `description`, `listin
 
 ### `POST /api/ai/search` *(Public)*
 Interprets natural-language search queries (e.g., `"kettle or lamp under 500"`) and returns matched available listings with explanations. If `GEMINI_API_KEY` is missing or the provider fails, gracefully falls back to deterministic keyword/budget matching (`aiUsed: false`, clear `notice`).
+
+---
+
+## Admin Moderation (`role === "admin"`)
+
+Users whose DB `role` is `"admin"` or whose email appears in the server-side `ADMIN_EMAILS` environment variable receive administrator privileges.
+
+### `GET /api/admin/overview` *(Admin only)*
+Returns `{ stats, users, listings }` across the marketplace (excluding password hashes). Returns `403` for non-admin accounts.
+
+### `PATCH /api/admin/listings/:id` & `DELETE /api/admin/listings/:id` *(Admin only)*
+Allows administrators to update any listing's `status` or delete inappropriate/expired listings.
+
+### `PATCH /api/admin/users/:id` *(Admin only)*
+Updates a user's `role` (`"student" | "admin"`). Prevents self-demotion.
